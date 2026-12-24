@@ -1,0 +1,16 @@
+
+Flask
+Werkzeug
+torch
+torchvision
+transformers
+Pillow
+numpy
+pandas
+scikit-learn
+matplotlib
+PyPDF2
+pdfplumber
+PyMuPDF
+requests
+python-dotenv
