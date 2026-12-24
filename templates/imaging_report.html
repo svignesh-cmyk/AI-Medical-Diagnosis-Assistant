@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Imaging Report</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <h2>🩺 MedAssist AI</h2>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Patients
+        </a>
+
+        <a href="#">
+            Reports
+        </a>
+
+        <a href="#">
+            AI Assistant
+        </a>
+
+        <a href="#">
+            Analytics
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <a
+            class="back-link"
+            href="{{ url_for(
+                'patient_profile',
+                patient_id=report['patient_id']
+            ) }}"
+        >
+            ← Back to Patient Profile
+        </a>
+
+
+        <h1>Imaging Report</h1>
+
+        <p>
+            Previous AI-assisted {{ report["scan_type"] }} analysis
+        </p>
+
+
+        <div class="analysis-layout">
+
+
+            <!-- IMAGE -->
+
+            <div class="image-preview-card">
+
+                <h2>
+                    {% if report["scan_type"] == "X-Ray" %}
+                        Uploaded X-Ray
+                    {% else %}
+                        Uploaded Brain MRI
+                    {% endif %}
+                </h2>
+
+
+                <img
+                    src="{{ url_for(
+                        'static',
+                        filename='uploads/' + report['image_file']
+                    ) }}"
+                    alt="Uploaded Medical Image"
+                    class="xray-preview"
+                >
+
+            </div>
+
+
+            <!-- RESULTS -->
+
+            <div class="analysis-result">
+
+
+                <div class="result-header">
+
+                    {% if report["scan_type"] == "X-Ray" %}
+
+                        <h2>
+                            AI X-Ray Screening
+                        </h2>
+
+                        <p>
+                            Analysis performed on
+                            {{ report["created_at"] }}
+                        </p>
+
+                    {% else %}
+
+                        <h2>
+                            AI Brain MRI Screening
+                        </h2>
+
+                        <p>
+                            Analysis performed on
+                            {{ report["created_at"] }}
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PREDICTIONS -->
+
+                <div class="prediction-list">
+
+                    {% for result in results %}
+
+                    <div class="prediction-item">
+
+
+                        <div class="prediction-info">
+
+                            <span>
+                                {{ result["label"] }}
+                            </span>
+
+                            <strong>
+                                {{ result["confidence"] }}%
+                            </strong>
+
+                        </div>
+
+
+                        <div class="progress-bar">
+
+                            <div
+                                class="progress-fill"
+                                data-confidence="{{ result['confidence'] }}"
+                            ></div>
+
+                        </div>
+
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- WARNING -->
+
+                <div class="ai-warning">
+
+                    <strong>
+                        ⚠ AI Screening Result
+                    </strong>
+
+                    <p>
+
+                        These results are AI-generated
+                        screening signals and are not a
+                        confirmed medical diagnosis.
+                        Clinical interpretation by a qualified
+                        healthcare professional is required.
+
+                    </p>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+    </main>
+
+</div>
+
+
+<script>
+
+document.querySelectorAll(".progress-fill").forEach(function(bar) {
+
+    const confidence =
+        parseFloat(bar.dataset.confidence);
+
+    bar.style.width =
+        confidence + "%";
+
+});
+
+</script>
+
+
+</body>
+
+</html>

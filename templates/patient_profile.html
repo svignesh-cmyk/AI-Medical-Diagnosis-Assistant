@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Patient Profile</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <h2>🩺 MedAssist AI</h2>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Patients
+        </a>
+
+        <a href="#">
+            Reports
+        </a>
+
+        <a href="#">
+            AI Assistant
+        </a>
+
+        <a href="#">
+            Analytics
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="profile-top">
+
+            <div>
+
+                <a
+                    class="back-link"
+                    href="{{ url_for('doctor_dashboard') }}"
+                >
+                    ← Back to Patients
+                </a>
+
+                <h1>Patient Profile</h1>
+
+                <p>
+                    Medical information and investigations
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- PATIENT INFORMATION -->
+
+        <div class="patient-profile-card">
+
+            <div class="patient-avatar">
+                {{ patient["name"][0]|upper }}
+            </div>
+
+            <div class="patient-main-info">
+
+                <h2>
+                    {{ patient["name"] }}
+                </h2>
+
+                <span class="patient-id">
+                    {{ patient["patient_id"] }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- BASIC DETAILS -->
+
+        <div class="profile-section">
+
+            <h2>
+                Patient Information
+            </h2>
+
+            <div class="info-grid">
+
+                <div class="info-box">
+
+                    <span>
+                        Age
+                    </span>
+
+                    <strong>
+                        {{ patient["age"] }}
+                    </strong>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <span>
+                        Gender
+                    </span>
+
+                    <strong>
+                        {{ patient["gender"] }}
+                    </strong>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <span>
+                        Blood Group
+                    </span>
+
+                    <strong>
+                        {{ patient["blood_group"] or "Not Added" }}
+                    </strong>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <span>
+                        Phone
+                    </span>
+
+                    <strong>
+                        {{ patient["phone"] or "Not Added" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- MEDICAL HISTORY -->
+
+        <div class="profile-section">
+
+            <h2>
+                Medical History
+            </h2>
+
+            <div class="history-box">
+
+                {% if patient["medical_history"] %}
+
+                    {{ patient["medical_history"] }}
+
+                {% else %}
+
+                    No medical history recorded.
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- INVESTIGATIONS -->
+
+        <div class="profile-section">
+
+            <h2>
+                Investigations
+            </h2>
+
+            <div class="investigation-grid">
+
+
+                <!-- BLOOD REPORTS -->
+
+                <a
+                    href="{{ url_for(
+                        'blood_reports',
+                        patient_id=patient['patient_id']
+                    ) }}"
+                    class="investigation-card"
+                >
+
+                    <div class="investigation-icon">
+                        🩸
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Blood Reports
+                        </h3>
+
+                        <p>
+                            Upload and analyze laboratory
+                            blood reports
+                        </p>
+
+                    </div>
+
+                    <span class="arrow">
+                        →
+                    </span>
+
+                </a>
+
+
+                <!-- MEDICAL IMAGING -->
+
+                <a
+                    class="investigation-card"
+                    href="{{ url_for(
+                        'medical_imaging',
+                        patient_id=patient['patient_id']
+                    ) }}"
+                >
+
+                    <div class="investigation-icon">
+                        🩻
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Medical Imaging
+                        </h3>
+
+                        <p>
+                            Analyze X-Ray and MRI scans
+                        </p>
+
+                    </div>
+
+                    <span class="arrow">
+                        →
+                    </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- PREVIOUS IMAGING REPORTS -->
+
+        <div class="profile-section">
+
+            <div class="section-title">
+
+                <h2>
+                    Previous Imaging Reports
+                </h2>
+
+                <p>
+                    Previous AI-assisted medical imaging
+                    analyses
+                </p>
+
+            </div>
+
+
+            {% if reports %}
+
+            <div class="reports-list">
+
+                {% for report in reports %}
+
+                <a
+                    href="{{ url_for(
+                        'imaging_report',
+                        report_id=report['id']
+                    ) }}"
+                    class="report-card"
+                >
+
+                    <div class="report-icon">
+                        🩻
+                    </div>
+
+                    <div class="report-info">
+
+                        <h3>
+                            {{ report["scan_type"] }}
+                        </h3>
+
+                        <p>
+                            {{ report["created_at"] }}
+                        </p>
+
+                        <span>
+                            View AI analysis →
+                        </span>
+
+                    </div>
+
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="no-reports">
+
+                <div>
+                    📄
+                </div>
+
+                <h3>
+                    No Previous Reports
+                </h3>
+
+                <p>
+                    No medical imaging reports have been
+                    saved for this patient yet.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- PREVIOUS BLOOD REPORTS -->
+
+        <div class="profile-section">
+
+            <div class="section-title">
+
+                <h2>
+                    Previous Blood Reports
+                </h2>
+
+                <p>
+                    Previous AI-assisted blood report
+                    analyses
+                </p>
+
+            </div>
+
+
+            {% if blood_reports %}
+
+            <div class="reports-list">
+
+                {% for report in blood_reports %}
+
+                <a
+                    href="{{ url_for(
+                        'blood_report',
+                        report_id=report['id']
+                    ) }}"
+                    class="report-card"
+                >
+
+                    <div class="report-icon">
+                        🩸
+                    </div>
+
+                    <div class="report-info">
+
+                        <h3>
+                            Blood Report
+                        </h3>
+
+                        <p>
+                            {{ report["created_at"] }}
+                        </p>
+
+                        <span>
+                            View Report →
+                        </span>
+
+                    </div>
+
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="no-reports">
+
+                <div>
+                    📄
+                </div>
+
+                <h3>
+                    No Previous Blood Reports
+                </h3>
+
+                <p>
+                    No blood reports have been saved
+                    for this patient yet.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

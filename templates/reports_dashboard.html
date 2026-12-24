@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Medical Reports</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+
+    <aside class="sidebar">
+
+        <h2>🩺 MedAssist AI</h2>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Patients
+        </a>
+
+        <a href="{{ url_for('reports_dashboard') }}">
+            Reports
+        </a>
+
+        <a href="#">
+            AI Assistant
+        </a>
+
+        <a href="#">
+            Analytics
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <h1>Medical Reports</h1>
+
+        <p>
+            View previously analyzed patient reports.
+        </p>
+
+
+        <!-- BLOOD REPORTS -->
+
+        <div class="profile-section">
+
+            <div class="section-title">
+
+                <h2>🩸 Blood Reports</h2>
+
+                <p>
+                    Laboratory reports and AI-assisted analysis
+                </p>
+
+            </div>
+
+
+            {% if blood_reports %}
+
+            <div class="reports-list">
+
+                {% for report in blood_reports %}
+
+                <a
+                    href="{{ url_for(
+                        'blood_report',
+                        report_id=report['id']
+                    ) }}"
+                    class="report-card"
+                >
+
+                    <div class="report-icon">
+                        🩸
+                    </div>
+
+                    <div class="report-info">
+
+                        <h3>
+                            Blood Report
+                        </h3>
+
+                        <p>
+                            Patient:
+                            {{ report["name"] or report["patient_id"] }}
+                        </p>
+
+                        <p>
+                            {{ report["created_at"] }}
+                        </p>
+
+                        <span>
+                            View Report →
+                        </span>
+
+                    </div>
+
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="no-reports">
+
+                <h3>
+                    No Blood Reports
+                </h3>
+
+                <p>
+                    No blood reports have been analyzed yet.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- MEDICAL IMAGING -->
+
+        <div class="profile-section">
+
+            <div class="section-title">
+
+                <h2>🩻 Medical Imaging Reports</h2>
+
+                <p>
+                    X-Ray and MRI analysis reports
+                </p>
+
+            </div>
+
+
+            {% if imaging_reports %}
+
+            <div class="reports-list">
+
+                {% for report in imaging_reports %}
+
+                <a
+                    href="{{ url_for(
+                        'imaging_report',
+                        report_id=report['id']
+                    ) }}"
+                    class="report-card"
+                >
+
+                    <div class="report-icon">
+                        🩻
+                    </div>
+
+                    <div class="report-info">
+
+                        <h3>
+                            {{ report["scan_type"] }}
+                        </h3>
+
+                        <p>
+                            Patient:
+                            {{ report["name"] or report["patient_id"] }}
+                        </p>
+
+                        <p>
+                            {{ report["created_at"] }}
+                        </p>
+
+                        <span>
+                            View AI Analysis →
+                        </span>
+
+                    </div>
+
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="no-reports">
+
+                <h3>
+                    No Imaging Reports
+                </h3>
+
+                <p>
+                    No X-Ray or MRI reports have been analyzed yet.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

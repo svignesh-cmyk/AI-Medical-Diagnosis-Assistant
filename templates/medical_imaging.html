@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Medical Imaging</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <h2>🩺 MedAssist AI</h2>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Patients
+        </a>
+
+        <a href="#">
+            Reports
+        </a>
+
+        <a href="#">
+            AI Assistant
+        </a>
+
+        <a href="#">
+            Analytics
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <a
+            class="back-link"
+            href="{{ url_for(
+                'patient_profile',
+                patient_id=patient['patient_id']
+            ) }}"
+        >
+            ← Back to Patient Profile
+        </a>
+
+
+        <h1>Medical Imaging</h1>
+
+        <p>
+            AI-assisted analysis of medical images
+        </p>
+
+
+        <!-- PATIENT HEADER -->
+
+        <div class="imaging-patient">
+
+            <div class="small-avatar">
+                {{ patient["name"][0]|upper }}
+            </div>
+
+            <div>
+
+                <strong>
+                    {{ patient["name"] }}
+                </strong>
+
+                <span>
+                    {{ patient["patient_id"] }}
+                    · Age {{ patient["age"] }}
+                    · {{ patient["gender"] }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- SCAN SELECTION -->
+
+        <div class="imaging-card">
+
+            <div class="imaging-heading">
+
+                <h2>Choose Scan Type</h2>
+
+                <p>
+                    Select the type of medical image
+                    you want to analyze.
+                </p>
+
+            </div>
+
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                <div class="scan-options">
+
+                    <label class="scan-option">
+
+                        <input
+                            type="radio"
+                            name="scan_type"
+                            value="xray"
+                            required
+                        >
+
+                        <div class="scan-content">
+
+                            <div class="scan-icon">
+                                🩻
+                            </div>
+
+                            <div>
+
+                                <h3>X-Ray</h3>
+
+                                <p>
+                                    Chest X-Ray analysis
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </label>
+
+
+                    <label class="scan-option">
+
+                        <input
+                            type="radio"
+                            name="scan_type"
+                            value="mri"
+                            required
+                        >
+
+                        <div class="scan-content">
+
+                            <div class="scan-icon">
+                                🧠
+                            </div>
+
+                            <div>
+
+                                <h3>Brain MRI</h3>
+
+                                <p>
+                                    Brain MRI analysis
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </label>
+
+                </div>
+
+
+                <!-- UPLOAD -->
+
+                <div class="upload-section">
+
+                    <h2>Upload Medical Image</h2>
+
+                    <label class="image-upload-box">
+
+                        <div class="upload-large-icon">
+                            ⬆
+                        </div>
+
+                        <h3>
+                            Upload X-Ray or MRI image
+                        </h3>
+
+                        <p>
+                            PNG, JPG or JPEG
+                        </p>
+
+                        <span class="upload-button">
+                            Choose Image
+                        </span>
+
+                        <input
+                            type="file"
+                            name="image"
+                            accept=".png,.jpg,.jpeg"
+                            required
+                        >
+
+                        <div id="selected-file">
+                            No image selected
+                        </div>
+
+                    </label>
+
+                </div>
+
+
+                <button
+                    class="analyze-button"
+                    type="submit"
+                >
+                    🔬 Analyze Image
+                </button>
+
+            </form>
+
+        </div>
+
+
+        
+
+{% if uploaded %}
+
+<div class="success">
+    {{ "X-Ray" if scan_type == "xray" else "Brain MRI" }} uploaded successfully.
+</div>
+
+{% if results %}
+
+<div class="analysis-layout">
+
+    <div class="image-preview-card">
+
+        <h2>
+            {{ "Uploaded X-Ray" if scan_type == "xray" else "Uploaded Brain MRI" }}
+        </h2>
+
+        <img
+            src="{{ url_for('static', filename='uploads/' + filename) }}"
+            alt="Uploaded Medical Image"
+            class="xray-preview"
+        >
+
+    </div>
+
+
+    <div class="analysis-result">
+
+        <div class="result-header">
+
+            {% if scan_type == "xray" %}
+                <h2>AI X-Ray Screening</h2>
+                <p>
+                    AI-generated screening signals from the uploaded
+                    chest X-ray.
+                </p>
+            {% else %}
+                <h2>AI Brain MRI Screening</h2>
+                <p>
+                    AI-generated screening signals from the uploaded
+                    brain MRI.
+                </p>
+            {% endif %}
+
+        </div>
+
+
+        <div class="prediction-list">
+
+            {% for result in results %}
+
+            <div class="prediction-item">
+
+                <div class="prediction-info">
+
+                    <span>
+                        {{ result.label }}
+                    </span>
+
+                    <strong>
+                        {{ result.confidence }}%
+                    </strong>
+
+                </div>
+
+                <div class="progress-bar">
+
+                    <div
+                        class="progress-fill"
+                        data-confidence="{{ result.confidence }}"
+                    ></div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <div class="ai-warning">
+
+            <strong>
+                ⚠ AI Screening Result
+            </strong>
+
+            <p>
+                These results are AI-generated screening signals
+                and are not a confirmed medical diagnosis.
+                Clinical interpretation by a qualified healthcare
+                professional is required.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endif %}
+
+<script>
+document.querySelectorAll(".progress-fill").forEach(function(bar) {
+    const confidence = parseFloat(bar.dataset.confidence);
+    bar.style.width = confidence + "%";
+});
+</script>
+
+
+</body>
+
+</html>

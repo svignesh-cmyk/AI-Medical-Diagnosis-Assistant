@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Blood Reports</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <h2>🩺 MedAssist AI</h2>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Patients
+        </a>
+
+        <a href="{{ url_for('reports_dashboard') }}">
+            Reports
+        </a>
+
+        <a href="#">
+            AI Assistant
+        </a>
+
+        <a href="#">
+            Analytics
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <a
+            class="back-link"
+            href="{{ url_for(
+                'patient_profile',
+                patient_id=patient['patient_id']
+            ) }}"
+        >
+            ← Back to Patient Profile
+        </a>
+
+
+        <h1>Blood Report Analysis</h1>
+
+        <p>
+            Upload a patient's blood report for AI-assisted
+            extraction and analysis.
+        </p>
+
+
+        <!-- Upload Card -->
+
+        <div class="form-card">
+
+            <h2>Upload Blood Report</h2>
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                <label>
+                    Select Report
+                </label>
+
+                <input
+                    type="file"
+                    name="report"
+                    accept=".pdf,.png,.jpg,.jpeg"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="primary-btn"
+                >
+                    Analyze Blood Report
+                </button>
+
+            </form>
+
+        </div>
+
+
+        {% if uploaded %}
+
+        <!-- Extracted Blood Report -->
+
+        <div class="analysis-result">
+
+            <div class="result-header">
+
+                <h2>
+                    Extracted Blood Report
+                </h2>
+
+                <p>
+                    Values extracted from the uploaded
+                    laboratory report.
+                </p>
+
+            </div>
+
+
+            {% if extracted_data %}
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Test</th>
+                            <th>Result</th>
+                            <th>Unit</th>
+                            <th>Reference Range</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for test, data in extracted_data.items() %}
+
+                        <tr>
+
+                            <td>
+                                {{ test }}
+                            </td>
+
+                            <td>
+                                {{ data.value }}
+                            </td>
+
+                            <td>
+                                {{ data.unit }}
+                            </td>
+
+                            <td>
+                                {{ data.reference_range }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ data.status }}
+                                </strong>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="ai-warning">
+
+                <strong>
+                    ⚠ No values detected
+                </strong>
+
+                <p>
+                    The system could not extract the expected
+                    kidney-function values from this report.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Kidney Function Analysis -->
+
+        <!-- AI Blood Report Analysis -->
+
+{% if blood_analysis %}
+
+<div class="analysis-result">
+
+    <div class="result-header">
+
+        <h2>
+            🩺 AI-Assisted Blood Report Analysis
+        </h2>
+
+        <p>
+            Automated screening summary based on the
+            laboratory values detected in this report.
+        </p>
+
+    </div>
+
+
+    <!-- Overall Summary -->
+
+    <div class="ai-warning">
+
+        <strong>
+            {{ blood_analysis.status }}
+        </strong>
+
+        <p>
+            The system analyzed the detected laboratory
+            parameters and identified the following findings.
+        </p>
+
+    </div>
+
+
+    <!-- Individual Analysis Sections -->
+
+    {% for section in blood_analysis.sections %}
+
+    <div class="key-findings">
+
+        <h3>
+            {{ section.name }}
+        </h3>
+
+        <strong>
+            {{ section.status }}
+        </strong>
+
+        <p>
+            {{ section.message }}
+        </p>
+
+
+        {% if section.findings %}
+
+        <ul>
+
+            {% for finding in section.findings %}
+
+            <li>
+                {{ finding }}
+            </li>
+
+            {% endfor %}
+
+        </ul>
+
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+
+    <!-- Clinical Warning -->
+
+    <div class="ai-warning">
+
+        <strong>
+            ⚠ Clinical Decision Support
+        </strong>
+
+        <p>
+            This is an AI-assisted screening result and
+            not a confirmed medical diagnosis. Final
+            interpretation must be performed by a qualified
+            healthcare professional.
+        </p>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+</body>
+</html>

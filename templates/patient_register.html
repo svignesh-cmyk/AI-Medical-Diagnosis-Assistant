@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Register New Patient</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+<div class="form-container">
+
+    <div class="form-card">
+
+        {% if success %}
+
+            <div class="success">
+
+                <h2>Patient Registered Successfully</h2>
+
+                <p>
+                    Patient Name:
+                    <strong>{{ patient_name }}</strong>
+                </p>
+
+                <p>
+                    Patient ID:
+                    <strong>{{ patient_id }}</strong>
+                </p>
+
+                <p>
+                    Give this Patient ID to the patient.
+                    They can use it for future login.
+                </p>
+
+                <a
+                    class="primary-button"
+                    href="{{ url_for('doctor_dashboard') }}"
+                >
+                    Back to Doctor Dashboard
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <h1>Register New Patient</h1>
+
+            <p class="form-subtitle">
+                Enter the patient's basic information.
+            </p>
+
+            <form method="POST">
+
+                <label>Patient Name</label>
+
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter full name"
+                    required
+                >
+
+
+                <label>Age</label>
+
+                <input
+                    type="number"
+                    name="age"
+                    min="0"
+                    max="120"
+                    placeholder="Enter age"
+                    required
+                >
+
+
+                <label>Gender</label>
+
+                <select name="gender" required>
+
+                    <option value="">
+                        Select Gender
+                    </option>
+
+                    <option value="Male">
+                        Male
+                    </option>
+
+                    <option value="Female">
+                        Female
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
+
+                </select>
+
+
+                <label>Blood Group</label>
+
+                <select name="blood_group">
+
+                    <option value="">
+                        Select Blood Group
+                    </option>
+
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+
+                </select>
+
+
+                <label>Phone Number</label>
+
+                <input
+                    type="text"
+                    name="phone"
+                    placeholder="Enter phone number"
+                >
+
+
+                <label>Medical History</label>
+
+                <textarea
+                    name="medical_history"
+                    rows="5"
+                    placeholder="Previous diseases, surgeries, allergies, medications, etc."
+                ></textarea>
+
+
+                <button type="submit">
+                    Register Patient
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body> 
+
+</html>

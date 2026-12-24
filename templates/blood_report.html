@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Blood Report</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+
+    <aside class="sidebar">
+
+        <h2>🩺 MedAssist AI</h2>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('doctor_dashboard') }}">
+            Patients
+        </a>
+
+        <a href="#">
+            Reports
+        </a>
+
+        <a href="#">
+            AI Assistant
+        </a>
+
+        <a href="#">
+            Analytics
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+
+        <a
+            class="back-link"
+            href="{{ url_for(
+                'patient_profile',
+                patient_id=report['patient_id']
+            ) }}"
+        >
+            ← Back to Patient Profile
+        </a>
+
+
+        <h1>
+            Blood Report
+        </h1>
+
+        <p>
+            Previous AI-assisted blood report analysis
+        </p>
+
+
+        <!-- Extracted Results -->
+
+        <div class="analysis-result">
+
+            <div class="result-header">
+
+                <h2>
+                    🩸 Laboratory Results
+                </h2>
+
+                <p>
+                    Report analyzed on
+                    {{ report["created_at"] }}
+                </p>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Test</th>
+
+                            <th>Result</th>
+
+                            <th>Unit</th>
+
+                            <th>Reference Range</th>
+
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for test, data in extracted_data.items() %}
+
+                        <tr>
+
+                            <td>
+                                {{ test }}
+                            </td>
+
+                            <td>
+                                {{ data.value }}
+                            </td>
+
+                            <td>
+                                {{ data.unit }}
+                            </td>
+
+                            <td>
+                                {{ data.reference_range }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ data.status }}
+                                </strong>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- Kidney Function -->
+
+        <!-- AI Blood Report Analysis -->
+
+{% if blood_analysis %}
+
+<div class="analysis-result">
+
+    <div class="result-header">
+
+        <h2>
+            🩺 AI-Assisted Blood Report Analysis
+        </h2>
+
+        <p>
+            Automated screening of detected laboratory findings.
+        </p>
+
+    </div>
+
+
+    <!-- Overall Status -->
+
+    <div class="ai-warning">
+
+        <strong>
+            {{ blood_analysis.status }}
+        </strong>
+
+        <p>
+            The uploaded report was analyzed based on
+            the laboratory tests detected by the system.
+        </p>
+
+    </div>
+
+
+    <!-- Analysis Sections -->
+
+    {% for section in blood_analysis.sections %}
+
+    <div class="key-findings">
+
+        <h3>
+            {{ section.name }}
+        </h3>
+
+        <strong>
+            {{ section.status }}
+        </strong>
+
+        <p>
+            {{ section.message }}
+        </p>
+
+
+        {% if section.findings %}
+
+        <ul>
+
+            {% for finding in section.findings %}
+
+            <li>
+                {{ finding }}
+            </li>
+
+            {% endfor %}
+
+        </ul>
+
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+
+    <!-- Clinical Warning -->
+
+    <div class="ai-warning">
+
+        <strong>
+            ⚠ Clinical Decision Support
+        </strong>
+
+        <p>
+            This analysis is an AI-assisted screening signal
+            and is not a confirmed medical diagnosis.
+            Clinical interpretation by a qualified healthcare
+            professional is required.
+        </p>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+{% if clinical_guidance %}
+<section class="report-section">
+    <h2>Clinical Explanations & Recommended Review</h2>
+
+    {% for item in clinical_guidance %}
+    <div class="finding-card">
+        <h3>{{ item.test }}</h3>
+
+        <p>
+            <strong>Current result:</strong>
+            {{ item.value }} {{ item.unit }}
+        </p>
+
+        <p>
+            <strong>Reported status:</strong>
+            {{ item.status }}
+        </p>
+
+        <p>
+            <strong>Possible explanations:</strong>
+            {{ item.possible_reasons }}
+        </p>
+
+        <p>
+            <strong>Recommended clinical review:</strong>
+            {{ item.recommended_review }}
+        </p>
+    </div>
+    {% endfor %}
+
+    <p class="clinical-note">
+        These explanations describe possible associations, not
+        confirmed causes or diagnoses. Interpret results alongside
+        the patient's history and clinical findings.
+    </p>
+</section>
+{% endif %}
+
+
+
+<!-- Previous vs Current Report -->
+
+<div class="analysis-result">
+
+    <div class="result-header">
+
+        <h2>
+            📊 Previous vs Current Report
+        </h2>
+
+        {% if previous_report %}
+
+        <p>
+            Comparing the current report with the
+            patient's previous blood report.
+        </p>
+
+        {% else %}
+
+        <p>
+            No previous blood report is available
+            for comparison.
+        </p>
+
+        {% endif %}
+
+    </div>
+    
+    {% if previous_report and comparison %}
+
+<div class="key-findings">
+
+    <h3>
+        🧠 Trend Summary
+    </h3>
+
+    <p>
+        {{ trend_summary }}
+    </p>
+
+</div>
+
+{% endif %}
+
+    {% if previous_report and comparison %}
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Test</th>
+
+                    <th>Previous</th>
+
+                    <th>Current</th>
+
+                    <th>Change</th>
+
+                    <th>Trend</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for item in comparison %}
+
+                <tr>
+
+                    <td>
+                        {{ item.test }}
+                    </td>
+
+                    <td>
+                        {{ item.previous }}
+                        {{ item.unit }}
+                    </td>
+
+                    <td>
+                        {{ item.current }}
+                        {{ item.unit }}
+                    </td>
+
+                    <td>
+                        {{ item.change }}
+                        {{ item.unit }}
+                    </td>
+
+                    <td>
+
+                        {% if item.trend == "Increased" %}
+
+                            ↑ Increased
+
+                        {% elif item.trend == "Decreased" %}
+
+                            ↓ Decreased
+
+                        {% else %}
+
+                            → No Change
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% elif previous_report %}
+
+    <div class="ai-warning">
+
+        <strong>
+            No common tests available
+        </strong>
+
+        <p>
+            The current and previous reports do not
+            contain common laboratory tests that can
+            be compared.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+ </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

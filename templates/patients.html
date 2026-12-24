@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients | MedAssist AI</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .patients-page {
+            padding: 30px;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 450px;
+            padding: 12px 15px;
+            margin: 15px 0 25px;
+            border: 1px solid #d5dce5;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .patients-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .patients-table th,
+        .patients-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e8edf2;
+        }
+
+        .patients-table th {
+            background: #f3f6fa;
+        }
+
+        .patients-table tbody tr:hover {
+            background: #f1f7ff;
+        }
+
+        .patient-link {
+            color: #1769aa;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .patient-link:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            text-decoration: none;
+        }
+
+        @media (max-width: 700px) {
+            .patients-page {
+                padding: 15px;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="patients-page">
+
+    <a class="back-link"
+       href="{{ url_for('doctor_dashboard') }}">
+        ← Back to Dashboard
+    </a>
+
+    <h1>Patients</h1>
+    <p>Search and open registered patient records.</p>
+
+    <input
+        type="text"
+        id="patientSearch"
+        class="search-box"
+        placeholder="Search by patient ID or name..."
+        autocomplete="off"
+    >
+
+    <table class="patients-table">
+        <thead>
+            <tr>
+                <th>Patient ID</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Blood Group</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+
+        <tbody id="patientsTable">
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient["patient_id"] }}</td>
+                <td>{{ patient["name"] }}</td>
+                <td>{{ patient["age"] or "—" }}</td>
+                <td>{{ patient["gender"] or "—" }}</td>
+                <td>{{ patient["blood_group"] or "—" }}</td>
+                <td>
+                    <a class="patient-link"
+                       href="{{ url_for('patient_profile', patient_id=patient['patient_id']) }}">
+                        View Details →
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">No patients registered yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p id="noResults" style="display:none;">
+        No patients match your search.
+    </p>
+
+</div>
+
+<script>
+    const searchInput = document.getElementById("patientSearch");
+    const rows = document.querySelectorAll("#patientsTable tr");
+    const noResults = document.getElementById("noResults");
+
+    searchInput.addEventListener("input", function () {
+        const query = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+            const patientId = row.cells[0]?.textContent.toLowerCase() || "";
+            const patientName = row.cells[1]?.textContent.toLowerCase() || "";
+
+            const matches =
+                patientId.includes(query) ||
+                patientName.includes(query);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        noResults.style.display =
+            visibleCount === 0 ? "block" : "none";
+    });
+</script>
+
+</body>
+</html>

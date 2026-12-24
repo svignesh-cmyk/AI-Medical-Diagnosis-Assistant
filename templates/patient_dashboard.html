@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Patient Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <div class="sidebar">
+
+        <h2>MedAssist AI</h2>
+
+        <a href="#">Dashboard</a>
+        <a href="#">My Reports</a>
+        <a href="#">AI Assistant</a>
+        <a href="#">Medical History</a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </div>
+
+
+    <div class="main-content">
+
+        <h1>Welcome, {{ patient["name"] }}</h1>
+
+        <p>
+            Patient ID:
+            <strong>{{ patient["patient_id"] }}</strong>
+        </p>
+
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>Age</h3>
+
+                <strong>
+                    {{ patient["age"] }}
+                </strong>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Gender</h3>
+
+                <strong>
+                    {{ patient["gender"] }}
+                </strong>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Blood Group</h3>
+
+                <strong>
+                    {{ patient["blood_group"] or "Not Added" }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="patient-actions">
+
+            <div class="action-card">
+
+                <h3>Medical Reports</h3>
+
+                <p>
+                    View and upload your medical reports.
+                </p>
+
+                <button>
+                    View Reports
+                </button>
+
+            </div>
+
+
+            <div class="action-card">
+
+                <h3>AI Clinical Assistant</h3>
+
+                <p>
+                    Ask questions about your medical information.
+                </p>
+
+                <button>
+                    Open Assistant
+                </button>
+
+            </div>
+
+
+            <div class="action-card">
+
+                <h3>Medical History</h3>
+
+                <p>
+                    View your previous assessments and reports.
+                </p>
+
+                <button>
+                    View History
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

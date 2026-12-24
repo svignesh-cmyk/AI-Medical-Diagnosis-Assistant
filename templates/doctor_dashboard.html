@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Doctor Dashboard</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <h2>🩺 MedAssist AI</h2>
+
+        <a href="#">Dashboard</a>
+        <a href="{{ url_for('patients_list') }}">Patients</a>
+        <a href="{{ url_for('reports_dashboard') }}">Reports</a>
+        <a href="{{ url_for('ai_assistant') }}">AI Assistant</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <h1>Doctor Dashboard</h1>
+
+        <p>
+            Welcome, Dr. {{ doctor_name }}
+        </p>
+
+
+        <!-- STAT CARDS -->
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>Total Patients</h3>
+
+                <strong>
+                    {{ patients|length }}
+                </strong>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Total Reports</h3>
+
+                <strong>{{ total_reports }}</strong>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>AI Analyses</h3>
+
+                <strong>{{ ai_analyses}}</strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- PATIENT SECTION -->
+
+        <div class="section-header">
+
+            <h2>Patient Management</h2>
+
+            <a
+                class="primary-button"
+                href="{{ url_for('register_patient') }}"
+            >
+                + New Patient
+            </a>
+
+        </div>
+
+
+        <!-- PATIENT TABLE -->
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Patient ID</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Blood Group</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for patient in patients %}
+
+                <tr>
+
+                    <td>
+                       <a
+                          class="patient-link"
+                          href="{{ url_for('patient_profile', patient_id=patient['patient_id']) }}"
+                        >
+                          {{ patient["patient_id"] }}
+                        </a>
+                    </td>
+
+                    <td>
+                        <a
+                           class="patient-link"
+                           href="{{ url_for('patient_profile', patient_id=patient['patient_id']) }}"
+                        >
+                           {{ patient["name"] }}
+                        </a>
+                   </td>
+
+                    <td>
+                        {{ patient["age"] }}
+                    </td>
+
+                    <td>
+                        {{ patient["gender"] }}
+                    </td>
+
+                    <td>
+                        {{ patient["blood_group"] or "Not Added" }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="5">
+                        No patients registered yet.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

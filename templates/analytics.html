@@ -1,0 +1,412 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | MedAssist AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        h1 {
+            color: #67e8f9;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 28px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card,
+        .panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: normal;
+            line-height: 1.5;
+        }
+
+        .number {
+            color: #67e8f9;
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .panel {
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 22px;
+        }
+
+        .bar-row {
+            margin: 18px 0;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .bar-label span:first-child {
+            overflow-wrap: anywhere;
+        }
+
+        .track {
+            height: 10px;
+            border-radius: 10px;
+            background: #334155;
+            overflow: hidden;
+        }
+
+        .bar {
+            width: var(--bar-width, 0%);
+            height: 100%;
+            background: #06b6d4;
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        .empty {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 18px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #06b6d4;
+        }
+
+        .dot.imaging {
+            background: #a78bfa;
+        }
+
+        .monthly-blood {
+            background: #06b6d4;
+        }
+
+        .monthly-imaging {
+            background: #a78bfa;
+        }
+
+        .monthly-bar {
+            display: flex;
+            height: 12px;
+            width: 100%;
+            background: #334155;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .monthly-bar .bar {
+            border-radius: 0;
+        }
+
+        .monthly-bar .monthly-blood {
+            background: #06b6d4;
+        }
+
+        .monthly-bar .monthly-imaging {
+            background: #a78bfa;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 10px;
+            color: #67e8f9;
+            text-decoration: none;
+        }
+
+        .back:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+
+            .number {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    
+    <h1 style="color: white; background: red; padding: 20px;">
+         ANALYTICS PAGE TEST
+    </h1>
+    <p class="subtitle">
+        Patient records, blood-report flags, imaging statistics and trends
+    </p>
+
+    <!-- SUMMARY CARDS -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Registered Patients</h3>
+            <div class="number">{{ total_patients }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Blood Reports</h3>
+            <div class="number">{{ total_blood_reports }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Imaging Reports</h3>
+            <div class="number">{{ total_imaging_reports }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Patients With Reports</h3>
+            <div class="number">{{ patients_with_any_report }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Patients Without Reports</h3>
+            <div class="number">{{ patients_without_reports }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Blood Reports With Flagged Values</h3>
+            <div class="number">{{ flagged_reports }}</div>
+        </div>
+
+    </div>
+
+    <!-- BLOOD AND IMAGING ANALYTICS -->
+    <div class="grid">
+
+        <div class="panel">
+            <h2>Frequently Flagged Blood Tests</h2>
+
+            {% if flagged_tests %}
+
+                {% set max_count = flagged_tests[0][1] %}
+
+                {% for test, count in flagged_tests %}
+                    <div class="bar-row">
+
+                        <div class="bar-label">
+                            <span>{{ test }}</span>
+                            <span>{{ count }}</span>
+                        </div>
+
+                        <div class="track">
+                            <div
+                                class="bar"
+                                data-width="{{ ((count / max_count * 100) if max_count else 0) | round(2) }}">
+                            </div>
+                        </div>
+
+                    </div>
+                {% endfor %}
+
+            {% else %}
+
+                <p class="empty">
+                    No High/Low statuses were found in the saved blood reports.
+                </p>
+
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <h2>Imaging Report Types</h2>
+
+            {% if imaging_types %}
+
+                {% set max_count = imaging_types[0][1] %}
+
+                {% for scan_type, count in imaging_types %}
+                    <div class="bar-row">
+
+                        <div class="bar-label">
+                            <span>{{ scan_type }}</span>
+                            <span>{{ count }}</span>
+                        </div>
+
+                        <div class="track">
+                            <div
+                                class="bar"
+                                data-width="{{ ((count / max_count * 100) if max_count else 0) | round(2) }}">
+                            </div>
+                        </div>
+
+                    </div>
+                {% endfor %}
+
+            {% else %}
+
+                <p class="empty">
+                    No imaging reports have been saved yet.
+                </p>
+
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- MONTHLY REPORT TRENDS -->
+    <div class="panel">
+
+        <h2>Monthly Report Upload Activity</h2>
+
+        {% if monthly_data %}
+
+            {% set ns = namespace(max_count=1) %}
+
+            {% for item in monthly_data %}
+                {% if item.blood + item.imaging > ns.max_count %}
+                    {% set ns.max_count = item.blood + item.imaging %}
+                {% endif %}
+            {% endfor %}
+
+            {% for item in monthly_data %}
+
+                <div class="bar-row">
+
+                    <div class="bar-label">
+                        <span>{{ item.month }}</span>
+
+                        <span>
+                            Blood: {{ item.blood }} |
+                            Imaging: {{ item.imaging }} |
+                            Total: {{ item.blood + item.imaging }}
+                        </span>
+                    </div>
+
+                    <div class="monthly-bar">
+
+                        <div
+                            class="bar monthly-blood"
+                            data-width="{{ (item.blood / ns.max_count * 100) | round(2) }}">
+                        </div>
+
+                        <div
+                            class="bar monthly-imaging"
+                            data-width="{{ (item.imaging / ns.max_count * 100) | round(2) }}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="legend">
+                <span>
+                    <span class="dot"></span>
+                    Blood reports
+                </span>
+
+                <span>
+                    <span class="dot imaging"></span>
+                    Imaging reports
+                </span>
+            </div>
+
+        {% else %}
+
+            <p class="empty">
+                No report upload activity is available yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- CLINICAL DISCLAIMER -->
+    <div class="panel">
+        <h2>Analytics Notes</h2>
+
+        <p class="empty">
+            These statistics reflect saved application records and
+            parser-generated flags. A flagged blood-test value is not
+            itself a diagnosis. Imaging statistics represent stored
+            model outputs and do not replace a qualified clinician's
+            or radiologist's interpretation.
+        </p>
+    </div>
+
+    <a class="back" href="{{ url_for('doctor_dashboard') }}">
+        &larr; Back to Dashboard
+    </a>
+
+    <!-- APPLY DYNAMIC BAR WIDTHS -->
+    <script>
+        document.querySelectorAll(".bar[data-width]").forEach(function (bar) {
+            const width = Number(bar.dataset.width);
+
+            if (Number.isFinite(width)) {
+                const safeWidth = Math.max(0, Math.min(100, width));
+
+                bar.style.setProperty("--bar-width", safeWidth + "%");
+            }
+        });
+    </script>
+
+</body>
+</html>
+```

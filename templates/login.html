@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>AI Medical Diagnosis Assistant</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <!-- Background Decorations -->
+
+    <div class="bg-glow bg-glow-left"></div>
+
+    <div class="bg-glow bg-glow-right"></div>
+
+    <div class="ecg-line">
+        ──╱╲──╱╲╱╲────╱╲──
+    </div>
+
+    <div class="medical-symbol symbol-one">+</div>
+
+    <div class="medical-symbol symbol-two">+</div>
+
+    <div class="medical-symbol symbol-three">+</div>
+
+    <div class="network network-left"></div>
+
+    <div class="network network-right"></div>
+
+
+    <!-- ONLY ONE LOGIN CARD -->
+
+    <div class="login-card">
+
+        <div class="logo">
+            🩺
+        </div>
+
+
+        <h1>
+            AI Medical Diagnosis Assistant
+        </h1>
+
+
+        <p class="subtitle">
+            Intelligent Clinical Decision Support
+        </p>
+
+
+        {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+
+        <form method="POST">
+
+            <label>
+                Doctor ID
+            </label>
+
+
+            <input
+                type="text"
+                name="doctor_id"
+                placeholder="Enter Doctor ID"
+                required
+            >
+
+
+            <button type="submit">
+                🔒 Login
+            </button>
+
+        </form>
+
+
+        <div class="security-divider">
+
+            <span>✚</span>
+
+        </div>
+
+
+        <p class="login-note">
+            Authorized medical personnel only
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>
